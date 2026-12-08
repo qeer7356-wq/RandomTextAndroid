@@ -2,8 +2,8 @@
 name: Build Android APK
 
 on:
-  workflow_dispatch:
   push:
+  workflow_dispatch:
 
 jobs:
   build:
@@ -13,19 +13,31 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Unzip project
+      - name: Find and unzip project
         run: |
-          unzip -o random_text_android_project_with_build.zip -d app_src
+          ZIP=$(find . -maxdepth 1 -name '*.zip' | head -n 1)
+          test -n "$ZIP"
+          mkdir app_src
+          unzip -o "$ZIP" -d app_src
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.9
 
       - name: Build APK
         run: |
           cd app_src
-          chmod +x gradlew
-          ./gradlew assembleDebug
+          gradle assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: RandomText-APK
-          path: app_src/**/build/outputs/apk/debug/*.apk
-          
+          path: app_src/app/build/outputs/apk/debug/app-debug.apk
