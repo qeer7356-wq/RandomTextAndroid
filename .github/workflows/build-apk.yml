@@ -40,4 +40,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: notification_parse
-          path: app_src/app/build/outputs/apk/debug/notification_parse.apk
+          path: app_src/app/build/outputs/apk/debug/notify_forwarder_android.apk
